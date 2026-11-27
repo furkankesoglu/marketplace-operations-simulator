@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict');const {simulate}=require('./model');
+for(const strategy of ['balanced','cost','quality'])for(const demand of [50,100,200])for(const supply of [50,100,200])for(const qa of [0,20,50]){
+ const r=simulate({strategy,demand,supply,qa});assert.equal(r.jobs.length,r.total);assert(r.onTime<=r.completed&&r.completed<=r.assigned&&r.assigned<=r.total);assert(r.sla>=0&&r.sla<=100);assert(r.utilization>=0&&r.utilization<=100);assert.equal(r.margin,r.revenue-r.cost);assert(r.workers.every(w=>w.used<=w.capacity));assert(r.jobs.every(j=>!j.worker||r.workers.find(w=>w.id===j.worker).lang===j.lang));assert(r.jobs.filter(j=>j.status==='On time').every(j=>j.finish<=j.deadline&&j.quality>=90));if(qa===0)assert.equal(r.completed,0);
+}
+assert.deepEqual(simulate(),simulate());assert.equal(simulate({supply:0}).assigned,0);assert.equal(simulate({demand:0}).total,0);assert.throws(()=>simulate({qa:-1}));console.log('Passed: 81 scenario combinations, determinism, and edge cases.');
